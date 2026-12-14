@@ -261,7 +261,7 @@ In addition to SAP RPT, this JavaScript workspace includes **TabPFN** (Prior-dat
 TabPFN is integrated through in-memory row arrays rather than Parquet blobs.
 It is especially strong at handling mixed categorical and continuous tabular features without manual feature engineering.
 
-The tool uses `TabpfnClient` to submit training features, known targets, and the rows to predict. It also translates your categorical column selections into the model's feature configuration.
+The SAP Cloud SDK for AI provides the `TabpfnClient` class in `@sap-ai-sdk/tabpfn`. The tool uses this client to submit training features, known targets, and the rows to predict. It also translates your categorical column selections into the model's feature configuration.
 
 Both prediction tools include practical guardrails: session-isolated data, parameterized SQL writes, and protection against target leakage. They keep predictions aligned with their source rows so you can focus on building and evaluating the forecast.
 
