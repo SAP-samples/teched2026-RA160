@@ -14,7 +14,6 @@ Implementations are provided in both **TypeScript** (LangChain + SAP Cloud SDK f
 > [!WARNING]
 > This repository is a workshop demo, not production-grade software. Do not use it in production without appropriate security, reliability, and operational review.
 
-
 ## Overview
 
 The agent follows a deliberate reasoning pattern:

@@ -16,11 +16,13 @@ marked.use({
 
 function parseMarkdown(md: string): DocumentFragment {
   const result = marked.parse(md);
-  return DOMPurify.sanitize(typeof result === 'string' ? result : '', {
-    RETURN_DOM_FRAGMENT: true,
-    USE_PROFILES: { html: true },
-    FORBID_TAGS: ['del', 's', 'strike'],
-  });
+  return (
+    DOMPurify.sanitize(typeof result === 'string' ? result : '', {
+      RETURN_DOM_FRAGMENT: true,
+      USE_PROFILES: { html: true },
+      FORBID_TAGS: ['del', 's', 'strike'],
+    }) ?? document.createDocumentFragment()
+  );
 }
 
 const DEMO_PROMPTS = [

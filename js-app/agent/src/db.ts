@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { DuckDBConnection } from '@duckdb/node-api';
+import type { DuckDBConnection, DuckDBValue } from '@duckdb/node-api';
 import { sessionContext, withSessionDatabase } from './session-db.ts';
 
 export function isValidIdentifier(name: string) {
@@ -35,6 +35,7 @@ function normalizeDecimal(val: unknown): unknown {
 
 export async function runQuery(
   sql: string,
+  values?: DuckDBValue[],
 ): Promise<Record<string, unknown>[]> {
   return withSessionDatabase(requireSessionId(), async (database) => {
     const conn = await database.connect();
@@ -47,7 +48,10 @@ export async function runQuery(
       );
     });
     try {
-      const reader = await Promise.race([conn.runAndReadAll(sql), timer]);
+      const reader = await Promise.race([
+        conn.runAndReadAll(sql, values),
+        timer,
+      ]);
       return (reader.getRowObjects() as Record<string, unknown>[]).map((row) =>
         Object.fromEntries(
           Object.entries(row).map(([k, v]) => [k, normalizeDecimal(v)]),

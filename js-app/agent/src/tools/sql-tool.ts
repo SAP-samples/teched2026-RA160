@@ -3,25 +3,29 @@ import { tool } from '@langchain/core/tools';
 import { z } from 'zod';
 import { runQuery } from '../db.ts';
 
+async function runSqlImplementation(sql: string): Promise<string> {
+  console.log(
+    `${styleText('magenta', '[SQL] ')}${styleText('dim', `SQL: ${sql}`)}`,
+  );
+  const rows = await runQuery(sql);
+  const msg =
+    rows.length > 0
+      ? `${rows.length} rows returned`
+      : 'Statement executed successfully';
+  console.log(`${styleText('magenta', '[SQL] ')}${msg}`);
+  return rows.length > 0
+    ? JSON.stringify(
+        rows,
+        (_key, val) => (typeof val === 'bigint' ? Number(val) : val),
+        2,
+      )
+    : msg;
+}
+
 export const runSqlTool = tool(
   async ({ sql }) => {
     try {
-      console.log(
-        `${styleText('magenta', '[SQL] ')}${styleText('dim', `SQL: ${sql}`)}`,
-      );
-      const rows = await runQuery(sql);
-      const msg =
-        rows.length > 0
-          ? `${rows.length} rows returned`
-          : 'Statement executed successfully';
-      console.log(`${styleText('magenta', '[SQL] ')}${msg}`);
-      return rows.length > 0
-        ? JSON.stringify(
-            rows,
-            (_key, val) => (typeof val === 'bigint' ? Number(val) : val),
-            2,
-          )
-        : msg;
+      return await runSqlImplementation(sql);
     } catch (e: unknown) {
       const message = e instanceof Error ? e.message : String(e);
       console.error(`${styleText('red', '[SQL] ')}Error: ${message}`);

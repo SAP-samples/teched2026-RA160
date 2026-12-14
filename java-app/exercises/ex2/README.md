@@ -10,6 +10,7 @@ If you haven't done so, please finish that exercise first.
 
 In this task we will implement `addToolCalls` in `AgentService` so the agent gains access to its data tools, and extend the `callChatClient` method with the tool-calling loop.
 In order to do this, we will perform the following steps:
+
 - Understand what tools the agent has and what each one does.
 - Register the tools on the `OrchestrationChatOptions` object using `mutate()`.
 - Implement the agentic loop in `callChatClient` using `ToolCallingManager`.
@@ -17,7 +18,6 @@ In order to do this, we will perform the following steps:
 If you have any trouble solving the exercise, you can find the code to solve it in comments inside the `addToolCalls` method in `AgentService.java`.
 
 > **Note:** The RPT forecasting tools (`rptSinglePredictionTool`, `rptPredictionTool`, `getGroundTruthTool`) are already included in this exercise's tool registration — we will explain what they do in [Exercise 3](../ex3/README.md).
-
 
 ## Background: How tool calling works
 
@@ -45,7 +45,6 @@ Spring AI can drive this loop with `ToolCallingManager`: after each LLM call, yo
 
 The orchestration service validates and proxies each tool call, so no tool result ever bypasses the content filters you configure in `OrchestrationModuleConfig`.
 
-
 ## Step 1: Get to know the tools
 
 Open [agent/src/main/java/com/sap/teched/demo/agent/AgentService.java](../../agent/src/main/java/com/sap/teched/demo/agent/AgentService.java) and read the field declarations at the top of the class.
@@ -69,7 +68,6 @@ The method's Javadoc becomes part of the function description the model sees, so
 > Notice how the parameter names and Javadoc mirror the filter names the model will pass in its tool-call JSON.
 > Good tool descriptions are as important as good code — they are the model's only guide.
 
-
 ## Step 2: Register the tools on `OrchestrationChatOptions`
 
 Find the `addToolCalls` method in the `AgentService` class (marked with `EXERCISE 2` in the code).
@@ -91,7 +89,6 @@ return options.mutate().toolCallbacks(
 ```
 
 The RPT forecasting tools (`rptSinglePredictionTool`, `rptPredictionTool`, `getGroundTruthTool`) are already included here even though we will explain them in Exercise 3 — so you only need to touch this method once.
-
 
 ## Step 3: Wire `addToolCalls` into `callChatClient`
 
@@ -136,7 +133,6 @@ private String callChatClient(final String userInput, final String sessionId) {
 }
 ```
 
-
 ## Step 4: Start the application and test it
 
 To restart the application, press `CTRL + c` while in your terminal and press `y` to agree to end the subprocesses.
@@ -152,7 +148,6 @@ Watch the agent trace panel on the left — you should see tool calls appear as 
 2. Calls `query_local_db` to aggregate the loaded rows with SQL (`SUM`, `GROUP BY`, etc.).
 3. Returns a formatted answer with the aggregated numbers.
 
-
 ## Step 5: Understanding the agentic loop in practice
 
 What you observed in Step 5 is the full agentic loop.
@@ -166,7 +161,6 @@ A few things worth noticing:
 - **Append semantics:** `query_financial_planning` and `query_journal_entry` always _append_ to their tables.
   If the model calls either tool twice with the same filters, rows are duplicated.
   The system prompt instructs the model to deduplicate via SQL when computing totals — look for the `DISTINCT id` pattern in its generated queries.
-
 
 ## Step 6: Try more complex queries
 
@@ -184,7 +178,6 @@ Try the following prompts to explore the agent's tool-calling behaviour using it
 
 In each case, watch the trace panel to the left to see exactly which tools are called and with what arguments.
 This transparency is one of the key advantages of the agentic architecture over a black-box query engine.
-
 
 ## Summary
 

@@ -20,7 +20,6 @@ pnpm workshop:setup
 
 Enter the passphrase provided by the instructor, on success the command writes the decrypted service key to the root `.env` file.
 
-
 If you are using your own SAP AI Core instance and are not using the shared credentials as part of the workshop, you need the following:
 
 - An SAP AI Core service instance with Generative AI Hub access.
