@@ -10,6 +10,7 @@ If you haven't done so, please finish that exercise first.
 
 In this task we will implement the `callRpt` method in `RptPredictionTool` so you can see the SAP Cloud SDK for AI's RPT client in action.
 In order to do this, we will perform the following steps:
+
 - Understand what SAP RPT is and why it is different from a hand-rolled statistical forecast.
 - Learn what each of the three RPT tools does and when the model should pick each one.
 - Get to know the three-object model used to call RPT via the SAP Cloud SDK for AI.
@@ -17,7 +18,6 @@ In order to do this, we will perform the following steps:
 - Test an end-to-end forecast and a ground-truth evaluation.
 
 If you have any trouble solving the exercise, you can find the code to solve it in comments inside the `addToolCalls` method in `AgentService.java` and inside the `callRpt` method in `RptPredictionTool.java`.
-
 
 ## Background: What is SAP RPT?
 
@@ -63,8 +63,6 @@ To help you navigate the exercise, here is a quick reference for the key terms u
 - **MAPE (Mean Absolute Percentage Error):** A standard forecast evaluation metric measuring percentage error.
   Lower MAPE means higher accuracy (e.g., a MAPE of 5% means the predictions were off by 5% on average).
 
-
-
 ## Step 1: Get to know the RPT tools
 
 The three RPT tools in `AgentService` each serve a different scenario:
@@ -93,7 +91,6 @@ Steps 1–2 use the tools you already registered in Exercise 2.
 Steps 3–5 use the three tools you are about to add.
 The agent drives the entire sequence autonomously — your only job is to build and register the tools.
 
-
 ## Step 4: Get to know the RPT request model
 
 Before implementing `callRpt`, it helps to understand the three-object model the SAP Cloud SDK for AI uses to build an RPT request.
@@ -109,11 +106,11 @@ The pattern is intentionally similar to what you saw in Exercise 1 with the Orch
 Open [agent/src/main/java/com/sap/teched/demo/tool/RptPredictionTool.java](../../agent/src/main/java/com/sap/teched/demo/tool/RptPredictionTool.java) and find the `callRpt` method.
 The solution code is commented out inside the `/* */` block — your task in Step 5 is to put it back in, one piece at a time.
 
-
 ## Step 5: Implement `callRpt`
 
 Find the `callRpt` method in `RptPredictionTool.java`.
 It receives three parameters that `execute` has already prepared:
+
 - `rptRows` — the full combined table: context rows tagged `source="actual"` (target value present) and prediction rows tagged `source="plan"` (target value replaced with a placeholder).
 - `targetColumn` — the name of the column to predict, e.g. `amountInCompanyCodeCurrency`.
 - `taskType` — `"regression"` for numeric amounts, `"classification"` for categories.
@@ -138,7 +135,6 @@ final var targetColConfig =
 - `.taskType(...)` — `REGRESSION` for continuous numeric values (monetary amounts); `CLASSIFICATION` for discrete labels.
   Both constants are statically imported at the top of the file.
 
-
 ### Step 5.2: Create a `PredictionConfig`
 
 `PredictionConfig` wraps one or more `TargetColumnConfig` objects and attaches optional settings.
@@ -154,7 +150,6 @@ final var predictionConfig =
 - `.targetColumns(...)` — list of columns to predict; in our case always a single column.
 - `.explanations(ExplanationConfig.create().topColumnScores(5))` — ask RPT to return the top 5 most influential input columns per prediction.
   This is what populates the feature-importance details you see in the agent trace.
-
 
 ### Step 5.3: Create the request payload
 
@@ -172,7 +167,6 @@ final var request =
 - `.rows(rptRows)` — the full combined row list (context + prediction rows) prepared by `execute`.
 - `.parseDataTypes(true)` — tells RPT to auto-detect whether each column is numeric or categorical.
   Without this, all values are treated as strings and regression quality degrades significantly.
-
 
 ### Step 5.4: Call RPT and return the response
 
@@ -218,7 +212,6 @@ private PredictResponsePayload callRpt(
 Remember that we already registered the `RptPredictionTool` in Exercise 2.
 So our application already has access to it and we can immediately start using it.
 
-
 ## Step 6: Start the application and test a forecast
 
 To restart the application, press `CTRL + c` while in your terminal and press `y` to agree to end the subprocesses.
@@ -235,7 +228,6 @@ Watch the agent trace panel. You should see a sequence like:
 3. `run_rpt_prediction` — sends both tables to SAP RPT and writes predictions into an output table.
 4. `query_local_db` — aggregates `SUM(predicted_amountInCompanyCodeCurrency)` by period.
 5. The model returns a formatted table with predicted values and confidence intervals.
-
 
 ## Step 7: Evaluate the forecast with ground truth
 
@@ -262,7 +254,6 @@ When `run_rpt_prediction` is called, the following happens inside `RptPrediction
 6. The predictions are written back into the local database as `predicted_<targetColumn>` (plus confidence columns), one row per original prediction row.
 
 The last item above is why you always call `query_local_db` _after_ `run_rpt_prediction` rather than before: the predictions do not exist until RPT has run.
-
 
 ## Summary
 

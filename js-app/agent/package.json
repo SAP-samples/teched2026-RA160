@@ -29,18 +29,18 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@duckdb/node-api": "1.5.6-r.1",
-    "@sap-ai-sdk/core": "^2.17.0",
-    "@langchain/langgraph-checkpoint": "^1.2.0",
-    "@sap-ai-sdk/ai-api": "^2.17.0",
-    "@sap-ai-sdk/langchain": "^2.17.0",
-    "@sap-ai-sdk/rpt": "^2.17.0",
-    "@sap-ai-sdk/tabpfn": "workspace:*",
+    "@duckdb/node-api": "2.0.1-r.1",
+    "@langchain/langgraph-checkpoint": "^1.2.3",
+    "@sap-ai-sdk/ai-api": "^2.19.2",
+    "@sap-ai-sdk/core": "^2.19.2",
+    "@sap-ai-sdk/langchain": "^2.19.2",
+    "@sap-ai-sdk/rpt": "^2.19.2",
+    "@sap-ai-sdk/tabpfn": "^2.19.2",
     "@sap-cloud-sdk/odata-v2": "catalog:",
     "@sap-cloud-sdk/resilience": "catalog:",
     "@sap-cloud-sdk/util": "catalog:",
     "bignumber.js": "^11.1.5",
-    "langchain": "^1.5.18",
+    "langchain": "^1.6.11",
     "moment": "^2.31.0",
     "tsx": "catalog:",
     "zod": "^4.6.7"
@@ -49,7 +49,7 @@
     "@langchain/core": "catalog:"
   },
   "devDependencies": {
-    "@hono/node-server": "^2.1.5",
+    "@hono/node-server": "^2.1.11",
     "@langchain/core": "catalog:",
     "@sap-cloud-sdk/generator": "catalog:",
     "purchase-order-mock-server": "workspace:*",

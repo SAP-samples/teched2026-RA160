@@ -7,13 +7,13 @@ You'll use the [SAP Cloud SDK for AI (Java)](https://github.com/SAP/ai-sdk-java)
 
 In this task we will wire up a so-called _chat client_ so the application can send a prompt to an LLM and receive a response.
 In order to do this, we will perform the following steps:
+
 - Connect your application to SAP AI Core via the orchestration service.
 - Choose which LLM to use.
 - Assemble a conversation — a system instruction and the user's question — and send it to the LLM.
 
 If you have any trouble solving the exercise, you can find the code to solve it in comments inside the `callChatClient` method in `AgentService.java`.
 Also, feel free to ask the presenters in your session for help at any time.
-
 
 ## Background: What is the Orchestration Service?
 
@@ -65,7 +65,6 @@ Notice that if you run the application right now, you will be able to interact w
 But since we did not implement the agentic behaviour yet, you will only get a pre-defined output of `This could be a chat client response.`
 We will change that in this exercise.
 
-
 ## Step 2: Create an `OrchestrationModuleConfig`
 
 Open [agent/src/main/java/com/sap/teched/demo/agent/AgentService.java](../../agent/src/main/java/com/sap/teched/demo/agent/AgentService.java) and find the `callChatClient` method.
@@ -81,7 +80,6 @@ final OrchestrationModuleConfig config = new OrchestrationModuleConfig(CLAUDE_4_
 `CLAUDE_4_6_SONNET` is a constant from `OrchestrationAiModel` and is already statically imported at the top of the file.
 You can swap this constant for any other model supported by Orchestration (e.g., `GPT_4O`) once you have the basic flow working.
 
-
 ## Step 3: Create an `OrchestrationChatModel`
 
 Next, create the `ChatModel` that Spring AI will use to talk to Orchestration:
@@ -93,7 +91,6 @@ final ChatModel chatModel = new OrchestrationChatModel();
 `OrchestrationChatModel` is a Spring AI `ChatModel` implementation provided by the SAP Cloud SDK for AI.
 This is where the connection to SAP AI Core is established in the background.
 `OrchestrationChatModel` reads SAP AI Core connection details (service key, resource group, deployment) automatically from the environment, so no credentials appear in your code.
-
 
 ## Step 4: Wrap the configuration in `OrchestrationChatOptions`
 
@@ -110,10 +107,8 @@ The usage of `OrchestrationChatModel` here enables the application to use all th
 We will have more on how to change the models later in this exercise.
 It also enables the addition of AI Core resilience features, which you will see in Exercise 4.
 
-
 Note that in a productive application, we would most likely build this only once at start-up of the app.
 For demo purposes, we build a new `chatModel` and `options` object on every user input here.
-
 
 ## Step 5: Build the `ChatClient`
 
@@ -126,7 +121,6 @@ final ChatClient chatClient = ChatClient.builder(chatModel)
     .build();
 ```
 
-
 ## Step 6: Write the `Prompt`
 
 A `Prompt` is the complete input sent to the LLM for each user turn of the conversation.
@@ -136,7 +130,6 @@ We will provide it with the `userInput` string we are given as input to the `cal
 ```java
 final Prompt prompt = new Prompt(userInput, options);
 ```
-
 
 ## Step 7: Call the LLM and return its response
 
@@ -152,7 +145,6 @@ return answer;
 ```
 
 This sends the request to Orchestration synchronously and waits for the response.
-
 
 ## Step 8: Give the agent memory across turns
 
@@ -248,7 +240,6 @@ Then, without reloading the page, follow up with:
 
 The agent should answer the second question using context from the first — proof that the history is working.
 
-
 ## Step 11: Understanding what just happened
 
 When you submitted the query, the following happened:
@@ -262,7 +253,6 @@ When you submitted the query, the following happened:
 The entire setup — credentials, resource groups, deployment IDs — was read automatically from the environment by `OrchestrationChatModel` thanks to the SAP Cloud SDK for AI.
 This is the same pattern you would use in a production BTP application: no secrets in code, just configuration in the environment.
 
-
 ## Step 12: Try different models
 
 The only thing you need to change to switch models is the constant passed to the `OrchestrationModuleConfig` constructor.
@@ -274,7 +264,6 @@ Available constants are defined in the `OrchestrationAiModel` class of the Cloud
 To restart the application after your code changes, press `CTRL + c` while in your terminal and press `y` to agree to end the subprocesses.
 Then run `pnpm run java-agent` again.
 Your application should be back up on the same address in your browser within seconds.
-
 
 ## Summary
 

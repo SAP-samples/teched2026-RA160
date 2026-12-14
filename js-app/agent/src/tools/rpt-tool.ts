@@ -187,29 +187,25 @@ async function writePredictionTable(
     .map((column) => `"${column.replaceAll('"', '""')}"`)
     .join(', ');
 
-  const values = [...predictions.entries()]
-    .map(([rowId, prediction]) => {
-      const { predicted } = prediction;
-      const literal = isRegression
-        ? Number(predicted) || 0
-        : `'${String(predicted).replaceAll("'", "''")}'`;
-      const confidenceLiteral =
-        prediction.confidence == null ? 'NULL' : `${prediction.confidence}`;
-      const confidenceIntervalLowerLiteral =
-        prediction.confidenceIntervalLower == null
-          ? 'NULL'
-          : `${prediction.confidenceIntervalLower}`;
-      const confidenceIntervalUpperLiteral =
-        prediction.confidenceIntervalUpper == null
-          ? 'NULL'
-          : `${prediction.confidenceIntervalUpper}`;
-      return `(${rowId}, ${literal}, ${confidenceLiteral}, ${confidenceIntervalLowerLiteral}, ${confidenceIntervalUpperLiteral})`;
-    })
-    .join(', ');
-
-  if (!values) {
+  if (predictions.size === 0) {
     return `Error: RPT returned no predictions for '${outputTable}'.`;
   }
+  const valueType = isRegression ? 'DOUBLE' : 'VARCHAR';
+  const placeholders = [...predictions]
+    .map(
+      () =>
+        `(?, CAST(? AS ${valueType}), CAST(? AS DOUBLE), CAST(? AS DOUBLE), CAST(? AS DOUBLE))`,
+    )
+    .join(', ');
+  const values = [...predictions.entries()].flatMap(([rowId, prediction]) => [
+    rowId,
+    isRegression
+      ? Number(prediction.predicted) || 0
+      : String(prediction.predicted),
+    prediction.confidence,
+    prediction.confidenceIntervalLower,
+    prediction.confidenceIntervalUpper,
+  ]);
 
   await runQuery(
     `CREATE OR REPLACE TABLE ${outputTable} AS
@@ -224,7 +220,7 @@ async function writePredictionTable(
        "${confidenceCol}",
        "${confidenceIntervalLowerCol}",
        "${confidenceIntervalUpperCol}"
-     ) AS (VALUES ${values})
+      ) AS (VALUES ${placeholders})
      SELECT source.* EXCLUDE (${ROW_ID_COLUMN}, ${protectedProjection}),
             predicted."${predictedCol}",
             predicted."${confidenceCol}",
@@ -232,7 +228,8 @@ async function writePredictionTable(
             predicted."${confidenceIntervalUpperCol}"
      FROM source
      JOIN predicted USING (${ROW_ID_COLUMN})
-     ORDER BY ${ROW_ID_COLUMN}`,
+      ORDER BY ${ROW_ID_COLUMN}`,
+    values,
   );
 
   const [{ count = 0 } = {}] = await runQuery(

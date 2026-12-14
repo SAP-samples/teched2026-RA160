@@ -82,8 +82,8 @@ Open the following files and read the `tool(...)` definitions:
 
 | File                                                                                  | Tool name               | What it does                                                                                                                                                           |
 | ------------------------------------------------------------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`rpt-tool.ts:417`](../../agent/src/tools/rpt-tool.ts#L417)                           | `run_rpt_prediction`    | Runs SAP RPT on a SQL table or view and writes predicted values into an output table. `predictionWhere` and `contextWhere` separate prediction rows from context rows. |
-| [`tabpfn-tool.ts:231`](../../agent/src/tools/tabpfn-tool.ts#L231)                     | `run_tabpfn_prediction` | Runs TabPFN on a SQL table or view and writes predictions into an output table. Especially well-suited for tabular data with categorical or mixed-type features.       |
+| [`rpt-tool.ts`](../../agent/src/tools/rpt-tool.ts)                                    | `run_rpt_prediction`    | Runs SAP RPT on a SQL table or view and writes predicted values into an output table. `predictionWhere` and `contextWhere` separate prediction rows from context rows. |
+| [`tabpfn-tool.ts`](../../agent/src/tools/tabpfn-tool.ts)                              | `run_tabpfn_prediction` | Runs TabPFN on a SQL table or view and writes predictions into an output table. Especially well-suited for tabular data with categorical or mixed-type features.       |
 | [`get-ground-truth-tool.ts:411`](../../agent/src/tools/get-ground-truth-tool.ts#L411) | `get_ground_truth`      | Compares a completed prediction against real OData actuals. Computes per-row percentage deviations and summary metrics including MAPE.                                 |
 
 ---
@@ -261,7 +261,9 @@ In addition to SAP RPT, this JavaScript workspace includes **TabPFN** (Prior-dat
 TabPFN is integrated through in-memory row arrays rather than Parquet blobs.
 It is especially strong at handling mixed categorical and continuous tabular features without manual feature engineering.
 
-> **Note:** `@sap-ai-sdk/tabpfn` is bundled as a workspace-local package in this repository. It is already wired into `package.json` — no installation is required.
+The SAP Cloud SDK for AI provides the `TabpfnClient` class in `@sap-ai-sdk/tabpfn`. The tool uses this client to submit training features, known targets, and the rows to predict. It also translates your categorical column selections into the model's feature configuration.
+
+Both prediction tools include practical guardrails: session-isolated data, parameterized SQL writes, and protection against target leakage. They keep predictions aligned with their source rows so you can focus on building and evaluating the forecast.
 
 In a new chat session, prompt the agent to forecast with TabPFN:
 

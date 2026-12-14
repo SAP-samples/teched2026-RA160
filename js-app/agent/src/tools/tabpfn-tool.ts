@@ -60,35 +60,39 @@ async function tabpfnFromRows(
   const categoricalFeatures = features.flatMap((column, index) =>
     categoricalColumns.has(column) ? [index] : [],
   );
-  const taskConfig: TaskConfig = {
-    task: taskType,
-    predict_params:
-      taskType === 'classification'
-        ? { output_type: outputType === 'probas' ? 'probas' : 'preds' }
-        : {
+  const modelConfig =
+    categoricalFeatures.length > 0
+      ? { tabpfn_config: { categorical_features_indices: categoricalFeatures } }
+      : {};
+  const taskConfig: TaskConfig =
+    taskType === 'classification'
+      ? {
+          task: 'classification',
+          predict_params: {
+            output_type: outputType === 'probas' ? 'probas' : 'preds',
+          },
+          ...modelConfig,
+        }
+      : {
+          task: 'regression',
+          predict_params: {
             output_type: REGRESSION_OUTPUT_TYPES.includes(
               outputType as RegressionOutputType,
             )
               ? (outputType as RegressionOutputType)
               : 'mean',
           },
-    ...(categoricalFeatures.length > 0
-      ? {
-          tabpfn_config: {
-            categorical_features_indices: categoricalFeatures,
-          },
-        }
-      : {}),
-  };
+          ...modelConfig,
+        };
 
   const response = await new TabpfnClient('tabpfn-3.5-plus').predict(
     {
       task_config: taskConfig,
-      x_train: contextRows.map((row) =>
+      X_train: contextRows.map((row) =>
         features.map((column) => toTabpfnValue(row[column])),
       ),
       y_train: contextRows.map((row) => toTabpfnValue(row[targetColumn])),
-      x_test: predictionRows.map((row) =>
+      X_test: predictionRows.map((row) =>
         features.map((column) => toTabpfnValue(row[column])),
       ),
     },
@@ -101,18 +105,19 @@ async function tabpfnFromRows(
   return predictionRows.map((_, index) => predictions[index] ?? null);
 }
 
-function sqlLiteral(value: unknown, taskType: 'classification' | 'regression') {
-  if (value == null) return 'NULL';
+function predictionValue(
+  value: unknown,
+  taskType: 'classification' | 'regression',
+) {
+  if (value == null) return null;
   if (taskType === 'regression' && typeof value === 'number') {
-    return Number.isFinite(value) ? String(value) : 'NULL';
+    return Number.isFinite(value) ? value : null;
   }
-  const serialized =
-    typeof value === 'string' ||
+  return typeof value === 'string' ||
     typeof value === 'number' ||
     typeof value === 'boolean'
-      ? String(value)
-      : JSON.stringify(value);
-  return `'${serialized.replaceAll("'", "''")}'`;
+    ? String(value)
+    : JSON.stringify(value);
 }
 
 async function writeTabpfnPredictionTable(
@@ -127,20 +132,23 @@ async function writeTabpfnPredictionTable(
   const protectedProjection = protectedColumns
     .map((column) => `"${column.replaceAll('"', '""')}"`)
     .join(', ');
-  const values = predictions
-    .map(
-      (prediction, index) =>
-        `(${index + 1}, ${sqlLiteral(prediction, taskType)})`,
-    )
+  const valueType = taskType === 'regression' ? 'DOUBLE' : 'VARCHAR';
+  const placeholders = predictions
+    .map(() => `(?, CAST(? AS ${valueType}))`)
     .join(', ');
+  const values = predictions.flatMap((prediction, index) => [
+    index + 1,
+    predictionValue(prediction, taskType),
+  ]);
 
   await runQuery(
     `CREATE OR REPLACE TABLE ${outputTable} AS
-     WITH predicted(${ROW_ID_COLUMN}, "${predictedColumn}") AS (VALUES ${values})
+     WITH predicted(${ROW_ID_COLUMN}, "${predictedColumn}") AS (VALUES ${placeholders})
      SELECT source.* EXCLUDE (${ROW_ID_COLUMN}, ${protectedProjection}), predicted."${predictedColumn}"
      FROM ${predictionTable} source
      JOIN predicted USING (${ROW_ID_COLUMN})
      ORDER BY ${ROW_ID_COLUMN}`,
+    values,
   );
 
   return (
